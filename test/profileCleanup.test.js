@@ -14,6 +14,7 @@ const db = require.resolve('../src/config/database');
 async function query(sql, values = []) {
   sql = sql.trim();
   if (sql.startsWith('CREATE TABLE')) return {};
+  if (sql.includes('information_schema.COLUMNS')) return ['native_place', 'source_reference', 'photo_crop', 'contribution_date'].map(COLUMN_NAME => ({ COLUMN_NAME, IS_NULLABLE: 'YES' }));
   if (sql.startsWith('INSERT INTO profile_file_cleanup')) {
     const [hash, url, due] = values;
     const previous = jobs.get(hash);
@@ -158,12 +159,13 @@ test('team photo removal and deletion use the same cleanup', async () => {
   await teamService.updateMember(3, { name: 'Member', photo_url: '' }); assertRemoved(url);
   const next = photo(); team.set(3, { ...member(next), id: 3 }); await teamService.deleteMember(3); assertRemoved(next);
 });
-test('processed portrait uploads preserve exact bytes and register abandoned-file cleanup', async () => {
+test('processed portrait uploads preserve pixels and register abandoned-file cleanup', async () => {
   const sharp = require('sharp');
   const bytes = await sharp({ create: { width: 8, height: 8, channels: 4, background: '#cdb27b' } }).png().toBuffer();
   const { savePortrait } = require('../src/utils/portraitUpload');
   const url = await savePortrait({ buffer: bytes, mimetype: 'image/png' });
-  assert.deepEqual(cloud.get(url), bytes);
+  assert.match(url, /\.webp$/);
+  assert.deepEqual(await sharp(cloud.get(url)).ensureAlpha().raw().toBuffer(), await sharp(bytes).ensureAlpha().raw().toBuffer());
   assert.equal(jobs.size, 1); assert.ok([...jobs.values()][0].due_at > new Date(Date.now() + 86300000));
 });
 test('base64 replacement cleans the old photo while preserving the newly stored photo', async () => {

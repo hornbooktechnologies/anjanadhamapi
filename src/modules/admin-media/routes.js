@@ -73,4 +73,4 @@ function protectLegacyPath(req, res, next) {
   } catch { next(new AppError('Invalid request path.', 400)); }
 }
 
-module.exports = { admin, publicImages, protectLegacyPath };
+module.exports = { admin, publicImages, protectLegacyPath, mediaCapacity: capacity };

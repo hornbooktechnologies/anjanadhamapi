@@ -20,7 +20,7 @@ function signature(buffer) {
   return null;
 }
 
-async function processImage(file) {
+async function processImage(file, { lossless = false } = {}) {
   if (!file?.buffer?.length) throw new AppError('One image file is required.', 400);
   if (file.buffer.length > MAX_BYTES) throw new AppError('Images must be 5 MB or smaller.', 413);
   const format = signature(file.buffer);
@@ -35,7 +35,7 @@ async function processImage(file) {
     // Full decode and re-encoding removes metadata and appended/non-image payloads.
     const { data, info } = await sharp(file.buffer, options).rotate()
       .resize({ width: MAX_DIMENSION, height: MAX_DIMENSION, fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 82, effort: 4 }).toBuffer({ resolveWithObject: true });
+      .webp({ quality: 82, effort: 4, lossless }).toBuffer({ resolveWithObject: true });
     if (data.length > MAX_BYTES) throw new AppError('The processed image exceeds 5 MB.', 413);
     return { buffer: data, mimeType: 'image/webp', width: info.width, height: info.height };
   } catch (error) {

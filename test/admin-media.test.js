@@ -54,6 +54,9 @@ stub('../src/config/database', { query, transaction: async work => {
   } catch (error) { if (!error.committed) ({ records, actors } = backup); throw error; }
 } });
 stub('../src/utils/fileUpload', { isStoredFileReferenced: async url => referenced.has(url) });
+const portraitFiles = new Map();
+stub('../src/utils/profileStorage', { writeProfileFile: async (url, bytes) => { portraitFiles.set(url, Buffer.from(bytes)); } });
+stub('../src/utils/profileCleanup', { scheduleProfileCleanup: async () => {}, processProfileCleanup: async () => ({}) });
 const storage = require('../src/modules/admin-media/storage');
 const service = require('../src/modules/admin-media/service');
 const { generateAccessToken } = require('../src/utils/jwt');
@@ -67,12 +70,14 @@ before(async () => {
   png = await sharp({ create: { width: 16, height: 12, channels: 4, background: '#f78c21' } }).png().toBuffer();
   const app = express(); app.use(express.json());
   app.use('/api/admin/media', admin); app.use('/upload', publicImages); app.use(protectLegacyPath);
+  app.use('/api/v1/media', require('../src/modules/media/media.routes'));
   app.use('/uploads', express.static(temp));
   app.use((error, req, res, next) => res.status(error.statusCode || 500).json({ message: error.message }));
   server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve));
   base = 'http://127.0.0.1:' + server.address().port;
 });
 beforeEach(async () => {
+  portraitFiles.clear();
   records = []; actors = []; referenced = new Set(); failCommit = ''; failRead = false; permissionEnabled = true;
   const dir = path.join(temp, 'admin-media');
   try { for (const name of await fs.readdir(dir)) await fs.unlink(path.join(dir, name)); }
@@ -105,6 +110,37 @@ test('server signatures and full decode reject SVG, scripts, forged and truncate
     assert.equal((await post(buffer, { type: 'image/png', name: 'safe.png' })).status, 415);
   }
   assert.equal(records.length, 0);
+});
+
+test('portraits use the existing shared upload path with permission checks and lossless pixels', async () => {
+  const send = async token => {
+    const body = new FormData(); body.append('file', new Blob([png], { type: 'image/png' }), 'person.png');
+    return fetch(base + '/api/v1/media/portrait', { method: 'POST', headers: token ? { Authorization: 'Bearer ' + token } : {}, body });
+  };
+  assert.equal((await send()).status, 401);
+  permissionEnabled = false;
+  assert.equal((await send(tokens[1])).status, 403);
+  permissionEnabled = true;
+  const response = await send(tokens[1]);
+  assert.equal(response.status, 200);
+  const { url } = (await response.json()).data;
+  assert.match(url, /^\/uploads\/portraits\/[0-9a-f-]{36}\.webp$/);
+  const output = portraitFiles.get(url);
+  assert.equal((await sharp(output).metadata()).format, 'webp');
+  assert.deepEqual(await sharp(output).ensureAlpha().raw().toBuffer(), await sharp(png).ensureAlpha().raw().toBuffer());
+  assert.equal(records.length, 0, 'portrait uploads use the existing profile store');
+});
+
+test('the shared portrait endpoint validates image bytes and multipart limits', async () => {
+  const send = async (bytes, extra = false) => {
+    const body = new FormData(); body.append('file', new Blob([bytes]), 'person.png');
+    if (extra) body.append('file', new Blob([png]), 'second.png');
+    return fetch(base + '/api/v1/media/portrait', { method: 'POST', headers: { Authorization: 'Bearer ' + tokens[1] }, body });
+  };
+  assert.equal((await send(Buffer.from('<svg/>'))).status, 415);
+  assert.equal((await send(Buffer.alloc(5 * 1024 * 1024 + 1))).status, 413);
+  assert.equal((await send(png, true)).status, 400);
+  assert.equal(portraitFiles.size, 0);
 });
 
 test('multipart limits reject multiple files, oversized data and missing files', async () => {

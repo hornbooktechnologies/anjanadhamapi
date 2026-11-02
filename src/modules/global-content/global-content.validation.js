@@ -33,7 +33,9 @@ const updateFooter = Joi.object({
   socialLinks: Joi.array().items(
     Joi.object({
       id: Joi.number().optional(),
-      platform_name: Joi.string().trim().max(100).required(),
+      platform_name: Joi.string().trim().max(100).custom((value, helpers) =>
+        value.replace(/\s+/g, '').toLowerCase() === 'whatsapp'
+          ? helpers.message('WhatsApp uses the fixed website number and cannot be edited here') : value).required(),
       icon_url: Joi.string().allow("", null),
       url: Joi.string().trim().max(255).uri({ scheme: ['http', 'https'] }).required(),
       alt_text: Joi.string().allow("", null),

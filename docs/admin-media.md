@@ -16,7 +16,7 @@ Render stores files only under the mounted disk path across deployments: <https:
 
 `POST /api/admin/media` requires the existing Bearer JWT, an active account and `media.upload`. Send one multipart field named `file` and optionally `alt` (up to 300 characters). The response is HTTP 201 with `data.id` and `data.url`, plus MIME type, bytes, dimensions and uploading admin UUID. The returned URL is absolute: `PUBLIC_API_URL + /upload/ + generatedFilename`.
 
-The common React admin image uploader and portrait uploader use this endpoint and keep the returned URL directly as their preview/form value. Videos and PDFs retain their existing upload endpoint. UI validation is a convenience; the backend independently validates all bytes.
+The common React admin image uploader uses this endpoint and keeps the returned URL directly as its preview/form value. Donor, key member and team portraits use the existing shared portrait upload flow described below. Videos and PDFs retain their existing upload endpoint. UI validation is a convenience; the backend independently validates all bytes.
 
 `GET /api/admin/media` returns up to 100 published media records, newest first. Non-Super Admin users see their own uploads. `DELETE /api/admin/media/:id` requires the same upload permission and ownership (Super Admin can manage all uploads). Deletion returns HTTP 202: references are checked immediately and unreferenced drafts are queued with a one-hour grace period. Removing an image input is not permission to delete an image used elsewhere.
 
@@ -48,6 +48,30 @@ On persistent Node servers, a maintenance task runs every 15 minutes. `npm run m
 Do not restore missing legacy uploads by assuming their database rows contain binary data. Restore them from backups or re-upload the original image.
 
 ## Backups
+
+### Shared portrait storage for donors and key members
+
+The portrait upload control uses `POST /api/v1/media/portrait`, matching the
+existing key member image storage. It requires authentication and `media.upload`,
+accepts one image up to 5 MiB, validates the real bytes and full decode, and
+re-encodes to lossless WebP while stripping metadata and capping dimensions.
+It returns `/uploads/portraits/<UUID>.webp`. The form saves that relative path
+in its donor or member record. This path does not contain `/api`.
+
+With `PROFILE_BLOB_BASE_URL` and the server-only `BLOB_READ_WRITE_TOKEN`
+configured, the existing `writeProfileFile` helper writes to the shared image
+store. Local and deployed backends must use the same store. Their public
+`/uploads/portraits/` route redirects to that store, so a portrait uploaded
+locally remains available after a code deployment. The token must never be
+placed in frontend environment variables. Without shared storage, local
+development uses its own upload folder and cannot make files appear on a
+different server merely by changing the URL.
+
+Existing local-only donor photos need a one-time restore into the shared
+portrait store and a matching relative `photo_url` in MySQL. Preserve an original
+file and database backup during recovery. Do not change faces, overwrite a
+different existing file or place binary images in Git. The profile cleanup
+queue rechecks saved CMS references before removing abandoned uploads.
 
 Keep Render disk snapshots enabled and verify restores periodically. Render documents daily disk snapshots retained for at least seven days. Back up the external MySQL database independently using its managed backup facility or scheduled `mysqldump`; disk snapshots alone do not back up MySQL hosted elsewhere. Maintain an encrypted off-service copy of the media directory and matching database backup according to the trust's retention policy. Quiesce uploads/deletion for a coordinated manual backup/restore and reconcile missing files and registry orphans afterwards. These operational backups must be configured on the deployment; changing application code cannot enable backups for an external account.
 

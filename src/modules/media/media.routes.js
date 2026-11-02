@@ -6,7 +6,10 @@ const authMiddleware = require("../../middlewares/auth.middleware");
 const upload = require("../../middlewares/upload.middleware");
 const { saveUploadedBuffer, cleanupStoredFile, isStoredFileReferenced } = require("../../utils/fileUpload");
 const { scheduleProfileCleanup, processProfileCleanup } = require('../../utils/profileCleanup');
-const { portraitUpload, savePortrait } = require("../../utils/portraitUpload");
+const { savePortrait } = require("../../utils/portraitUpload");
+const { uploadImage } = require('../admin-media/image');
+const { mediaCapacity } = require('../admin-media/routes');
+const permission = require('../../middlewares/permission.middleware');
 
 router.get('/cleanup', async (req, res, next) => {
   if (!process.env.CRON_SECRET || req.headers.authorization !== `Bearer ${process.env.CRON_SECRET}`) return next(new AppError('Unauthorized', 401));
@@ -18,11 +21,13 @@ router.post('/cleanup', authMiddleware, async (req, res, next) => {
   catch (error) { next(error); }
 });
 
-router.post("/portrait", authMiddleware, portraitUpload.single("file"), async (req, res, next) => {
+router.post("/portrait", authMiddleware, permission('media.upload'), mediaCapacity, uploadImage, async (req, res, next) => {
+  req.mediaProcessing = true;
   try {
     const url = await savePortrait(req.file);
     return successResponse(res, "Portrait uploaded successfully", { url });
   } catch (error) { next(error); }
+  finally { req.releaseMediaCapacity(); }
 });
 
 // POST /api/v1/media/upload

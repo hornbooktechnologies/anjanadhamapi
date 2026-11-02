@@ -49,17 +49,16 @@ beforeEach(() => {
 });
 const save = (socialLinks, token = 'admin') => fetch(base, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ phone: '', email: '', address: '', footer_description: '', socialLinks }) });
 
-test('footer API saves all five platforms, icon uploads, status and order, and returns IDs for subsequent edits', async () => {
+test('footer API saves editable platforms, icon uploads, status and order, and returns IDs for subsequent edits', async () => {
   const response = await save([
     { platform_name: 'Instagram', url: 'https://instagram.com/example', sequence: 1, status: 'active', icon_url: 'data:image/svg+xml;base64,fixture' },
     { ...links[1], sequence: 2 },
     { ...links[0], sequence: 3 },
     { platform_name: 'Facebook', url: 'https://facebook.com/example', sequence: 4, status: 'active' },
-    { platform_name: 'WhatsApp', url: 'https://wa.me/919999999999', sequence: 5, status: 'active' },
   ]);
   assert.equal(response.status, 200);
   const result = await response.json();
-  assert.deepEqual(result.data.socialLinks.map(link => link.platform_name), ['Instagram', 'X', 'YouTube', 'Facebook', 'WhatsApp']);
+  assert.deepEqual(result.data.socialLinks.map(link => link.platform_name), ['Instagram', 'X', 'YouTube', 'Facebook']);
   assert.equal(result.data.socialLinks[0].icon_url, '/uploads/social/icon.svg');
   assert.equal(result.data.socialLinks[1].status, 'inactive');
   assert.ok(result.data.socialLinks.every(link => link.id));
@@ -67,7 +66,15 @@ test('footer API saves all five platforms, icon uploads, status and order, and r
   const savedAgain = await save(result.data.socialLinks);
   assert.equal(savedAgain.status, 200);
   assert.deepEqual((await savedAgain.json()).data.socialLinks.map(link => link.id), stableIds);
-  assert.equal((await fetch(base).then(r => r.json())).data.socialLinks.length, 5);
+  assert.equal((await fetch(base).then(r => r.json())).data.socialLinks.length, 4);
+});
+
+test('the footer API rejects edits to the static WhatsApp platform', async () => {
+  const before = structuredClone({ contact, links });
+  for (const platform_name of ['WhatsApp', 'whatsapp', ' Whats App ']) {
+    assert.equal((await save([{ platform_name, url: 'https://wa.me/919999999999' }])).status, 400);
+  }
+  assert.deepEqual({ contact, links }, before);
 });
 test('removing links deletes only the omitted records', async () => {
   const response = await save([links[1]]);
