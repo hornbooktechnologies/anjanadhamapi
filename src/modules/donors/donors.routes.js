@@ -14,13 +14,19 @@ const date = Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).custom((value, helpers)
 const schema = Joi.object({
   name: Joi.string().trim().max(255).required(),
   location: Joi.string().trim().max(255).allow('', null).default(''),
+  native_place: Joi.string().trim().max(255).allow('', null).optional(),
   amount: Joi.number().positive().max(999999999999.99).precision(2).required(),
   initiative: Joi.string().trim().max(255).allow('', null).default(''),
-  contribution_date: date.required(),
-  photo_url: Joi.string().max(2048).pattern(/^(\/uploads\/|https?:\/\/|\/images\/)/).allow('', null).default(''),
+  contribution_date: date.allow('', null).default(null),
+  photo_url: Joi.string().max(2048).pattern(/^(\/uploads?\/|https?:\/\/|\/images\/)/).allow('', null).default(''),
   photo_alt: Joi.string().trim().max(255).allow('', null).default(''),
+  photo_crop: Joi.object({
+    x: Joi.number().integer().min(0).required(), y: Joi.number().integer().min(0).required(),
+    width: Joi.number().integer().positive().required(), height: Joi.number().integer().positive().required(),
+    imageWidth: Joi.number().integer().positive().max(4096).required(), imageHeight: Joi.number().integer().positive().max(4096).required(),
+  }).custom((value, helpers) => value.x + value.width > value.imageWidth || value.y + value.height > value.imageHeight ? helpers.error('any.invalid') : value).allow(null).optional(),
   status: Joi.string().valid('active', 'inactive').default('active'),
-  translations: Joi.object({ hi: Joi.object().pattern(Joi.string().valid('name','location','initiative','photo_alt'), Joi.string().allow('',null)), gu: Joi.object().pattern(Joi.string().valid('name','location','initiative','photo_alt'), Joi.string().allow('',null)) }).optional(),
+  translations: Joi.object({ hi: Joi.object().pattern(Joi.string().valid('name','location','native_place','initiative','photo_alt'), Joi.string().allow('',null)), gu: Joi.object().pattern(Joi.string().valid('name','location','native_place','initiative','photo_alt'), Joi.string().allow('',null)) }).optional(),
 });
 router.get('/', asyncHandler(async (req,res) => successResponse(res, 'Donors fetched', await service.getDonors({ ...req.query, status: 'active' }))));
 router.use(auth);

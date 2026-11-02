@@ -1,0 +1,48 @@
+[
+  {
+    "key": "manilal",
+    "prompt": "Use case: identity-preserve, donor profile photograph. Image 1 is the identity reference, specifically ONLY the elderly man wearing a white Gujarati turban and white shirt on the LEFT of the poster. Image 2 is the exact cream-gold botanical bokeh background for this site's donor cards. Create ONE new, clean, complete studio-style upper-body portrait of that same man, isolated from the poster and naturally composed over image 2. Reconstruct the shoulders and chest so it looks like a proper portrait, not a rectangular crop of the poster. Keep his recognizable face, age, skin texture, eye shape, nose, lips, ears and individual facial proportions as close to the source as possible; no beautification, no younger appearance, no identity blending. Keep the same white turban and simple pale shirt. Natural relaxed posture, shoulders centered, slight original face angle, hands below the bottom edge. Remove the microphone, text, donation amount, all graphic panels and all original stage background. Frame the full turban with generous headroom, both shoulders and upper torso, centered and filling about 75% of the frame width. Vertical 4:5 portrait, sharp natural photographic detail, soft neutral lighting, matching the supplied warm cream-gold background with delicate foliage at the sides. No text, no logos, no badges, no new jewelry, no maroon overlay; the website adds its own overlay.",
+    "refs": [
+      "C:\\Users\\patev\\AppData\\Local\\Temp\\codex-clipboard-b0b3579f-80ab-49d6-85bb-8c8b9d71a46f.png",
+      "D:\\anjanadham\\anjanadhamadmin\\public\\portrait\\background.png"
+    ],
+    "sourceFile": "C:\\Users\\patev\\.codex\\generated_images\\01a12edb-4b96-7de1-b225-0c670119f2a3\\exec-e59bdd69-b20c-477f-8b0e-41342beedbec.png"
+  },
+  {
+    "key": "haribhai",
+    "prompt": "Use case: identity-preserve, donor profile photograph. Images 1 and 2 show the SAME elderly Gujarati man, Haribhai; image 2's main silver-haired man with glasses is the close facial reference. Use ONLY this man's identity, never the younger foreground person. Image 3 is the exact cream-gold botanical bokeh background for the donor cards. Create ONE complete, clean studio-style upper-body portrait of this same elderly man, shoulders and chest naturally reconstructed, wearing his simple cream kurta. Preserve his individual facial proportions, nose, eyes, mouth, age, natural wrinkles, gray hair and thin rectangular metal-rim glasses as closely as possible; no beautification, de-aging or invented facial identity. A dignified relaxed posture with head at a subtle natural angle and shoulders centered, looking near the camera; hands below the crop. Remove the lectern, microphone, stage, bystanders, all poster text and all graphic panels. Full hair visible with comfortable headroom, both shoulders and upper torso, subject occupying about 75% frame width. Vertical 4:5 photographic donor portrait on the supplied cream-gold background, soft natural lighting, crisp realistic face and clothing. No text, badges, logos, maroon overlay or additional people. Must look like a newly composed professional profile, not the old poster rectangle.",
+    "refs": [
+      "C:\\Users\\patev\\AppData\\Local\\Temp\\codex-clipboard-53a0426e-bfe7-453f-b5f1-78a75dc5246b.png",
+      "C:\\Users\\patev\\AppData\\Local\\Temp\\codex-clipboard-c2c544e7-f2dc-47e4-b545-7f4cb76c6fda.png",
+      "D:\\anjanadham\\anjanadhamadmin\\public\\portrait\\background.png"
+    ],
+    "sourceFile": "C:\\Users\\patev\\.codex\\generated_images\\01a12edb-4b96-7de1-b225-0c670119f2a3\\exec-64ef4036-3708-4ba5-adda-5a7d70dd1ed4.png"
+  },
+  {
+    "key": "babubhai",
+    "prompt": "Use case: identity-preserve, donor profile photograph. Image 1 identity target is ONLY the smiling middle-aged/older Gujarati man wearing the pale white-pink turban on the LEFT of the poster. Image 2 is the exact donor-card cream-gold botanical bokeh background. Create ONE complete, clean upper-body studio portrait of that same individual on image 2, reconstructing the shoulders and chest naturally. Strong identity fidelity: retain his exact recognizable facial shape and proportions, smile, eyes, nose, mouth, skin tone, age, ears and natural texture. Retain the same pale turban, white collared shirt and cream shawl; no beautification or de-aging. Remove the bouquets, stage, background people, all poster text, donation amount, colored panels and other graphic content. Natural relaxed shoulders and dignified warm expression matching the source; hands below the frame. Full turban visible with headroom, both shoulders and upper torso centered, subject about 75% frame width. Vertical 4:5, detailed natural photographic lighting with the supplied soft cream-gold foliage background. No text, badges, logos, microphone or maroon overlay. This must be a clean newly composed portrait, not a crop of the original poster.",
+    "refs": [
+      "C:\\Users\\patev\\AppData\\Local\\Temp\\codex-clipboard-54c48177-5ecb-4a0f-8565-d310b118586e.png",
+      "D:\\anjanadham\\anjanadhamadmin\\public\\portrait\\background.png"
+    ],
+    "sourceFile": "C:\\Users\\patev\\.codex\\generated_images\\01a12edb-4b96-7de1-b225-0c670119f2a3\\exec-66500a72-7768-4603-8497-d4e947e347b6.png"
+  },
+  {
+    "key": "kanubhai",
+    "prompt": "Use case: identity-preserve, donor profile photograph. Image 1 identity target is the Gujarati man in a white turban and white shirt on the LEFT of the poster. Image 2 is the exact cream-gold botanical bokeh donor-card background. Create ONE new, complete studio-style upper-body photograph of this same man on image 2. Preserve his recognizable face, age, skin texture, facial proportions, eyes, nose, mouth, ears and serious calm expression as closely as possible; do not make him younger, beautify him, or blend identities. Retain the white traditional turban and white collared shirt with its subtle pale stole. Naturally reconstruct shoulders/chest and relaxed arms out of frame. Remove the microphone, lectern rail, green floral decoration, stage lights, all text, donation amount and poster graphic panels. Full turban and both shoulders clearly visible with headroom, upper torso centered, subject about 75% frame width. Vertical 4:5, realistic sharp photographic detail with soft flattering natural light, supplied warm cream-gold foliage background. No text, logos, badges, additional people or maroon overlay. Proper complete donor portrait, not the original poster rectangle.",
+    "refs": [
+      "C:\\Users\\patev\\AppData\\Local\\Temp\\codex-clipboard-42c82ebd-7adc-4006-b520-4f6a05493129.png",
+      "D:\\anjanadham\\anjanadhamadmin\\public\\portrait\\background.png"
+    ],
+    "sourceFile": "C:\\Users\\patev\\.codex\\generated_images\\01a12edb-4b96-7de1-b225-0c670119f2a3\\exec-d750e629-daa9-47ea-9cd6-8b105db0371c.png"
+  },
+  {
+    "key": "rameshbhai",
+    "prompt": "Use case: identity-preserve, donor profile photograph. The identity target in image 1 is ONLY the Gujarati man wearing the bright orange traditional turban and taupe Nehru jacket on the LEFT of the poster. Image 2 is the exact cream-gold botanical bokeh background for the donor cards. Create ONE clean newly composed complete upper-body donor portrait of that same person over image 2, naturally reconstructing both shoulders and chest. Preserve his recognizable facial structure, proportions, eyes, nose, lips, ears, age, skin tone, slight warm smile and natural face texture very closely. Keep exactly the distinctive orange turban and simple taupe high-collar jacket, no new jewelry or branding. Remove the poster's colored text panels, all lettering, donation amount and all original background. Center the subject, full turban visible with generous headroom and both shoulders/upper torso filling about 75% frame width, hands outside frame. Vertical 4:5, sharp photographic face and realistic clothing, soft neutral light on the supplied warm cream-gold foliage background. No text, logos, badges, extra people or maroon overlay. A professional complete portrait, not just a rectangular crop.",
+    "refs": [
+      "C:\\Users\\patev\\AppData\\Local\\Temp\\codex-clipboard-9f421ecb-cd36-4480-8798-3c3f133c419e.png",
+      "D:\\anjanadham\\anjanadhamadmin\\public\\portrait\\background.png"
+    ],
+    "sourceFile": "C:\\Users\\patev\\.codex\\generated_images\\01a12edb-4b96-7de1-b225-0c670119f2a3\\exec-3edf974d-fcdb-4ae7-8b7a-3352d73c117e.png"
+  }
+]

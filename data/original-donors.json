@@ -1,0 +1,499 @@
+{
+  "source": "ANJANADHAM DONOR 1 Cr Sudhi.pdf",
+  "source_sha256": "5c71a9c126179afcaf846d3882e7d7cca0be30f67c3ba302cf989c345c531490",
+  "notes": "Original Gujarati donor register. English fields are transliterations for the admin and PDF reports. No donation dates or portraits were supplied. Row 24 contains representatives in the native-place column; preserved as supplied.",
+  "donors": [
+    {
+      "serial": 1,
+      "name": "Shri Manilal Karshandas Chaudhary (President, Anjana Dham)",
+      "native_place": "Dagavadiya, Vijapur, Mehsana",
+      "location": "Ahmedabad",
+      "amount": 510000000,
+      "gu": {
+        "name": "શ્રી મણીલાલ કરશનદાસ ચૌધરી (પ્રમુખશ્રી આંજણા ધામ)",
+        "native_place": "ગામ - દગાવાડિયા, તા. વિજાપુર, જિ. મહેસાણા",
+        "location": "અમદાવાદ"
+      }
+    },
+    {
+      "serial": 2,
+      "name": "Shri Dilipbhai Shankarbhai Chaudhary (Shanku Water Park)",
+      "native_place": "Dhinoj, Mehsana",
+      "location": "Ahmedabad",
+      "amount": 350000000,
+      "gu": {
+        "name": "શ્રી દિલીપભાઈ શંકરભાઈ ચૌધરી (શંકુ વોટર પાર્ક)",
+        "native_place": "ધીણોજ, જિ. મહેસાણા",
+        "location": "અમદાવાદ"
+      }
+    },
+    {
+      "serial": 3,
+      "name": "Shri Manishbhai and Hemaben Chaudhary",
+      "native_place": "Khandosan, Visnagar",
+      "location": "USA",
+      "amount": 310000000,
+      "gu": {
+        "name": "શ્રી મનિષભાઈ અને હેમાબેન ચૌધરી",
+        "native_place": "મુ.પો. ખંડોસણ, તા. વિસનગર",
+        "location": "હાલ - USA"
+      }
+    },
+    {
+      "serial": 4,
+      "name": "Shri Premjibhai Nathubhai Chaudhary",
+      "native_place": "Rajpur (Vad), Mehsana",
+      "location": "USA",
+      "amount": 310000000,
+      "gu": {
+        "name": "શ્રી પ્રેમજીભાઈ નાથુભાઈ ચૌધરી",
+        "native_place": "રાજપુર (વડ), જિ. મહેસાણા",
+        "location": "હાલ - USA"
+      }
+    },
+    {
+      "serial": 5,
+      "name": "Dr. Ramsinh Punabhai Chaudhary (Jivabhai)",
+      "native_place": "Kansa, Patan",
+      "location": "USA",
+      "amount": 310000000,
+      "gu": {
+        "name": "ડો. રામસિંહ પુનાભાઈ ચૌધરી (જીવાભાઈ)",
+        "native_place": "કાંસા (પાટણ)",
+        "location": "હાલ - USA"
+      }
+    },
+    {
+      "serial": 6,
+      "name": "Shri Haribhai Veljibhai Chaudhary (Akhil Anjana Kelavani Mandal, Gandhinagar)",
+      "native_place": "Charada, Mansa, Gandhinagar",
+      "location": "Ahmedabad",
+      "amount": 250000000,
+      "gu": {
+        "name": "શ્રી હરીભાઈ વેલજીભાઈ ચૌધરી (અખિલ આંજણા કેળવણી મંડળ, ગાંધીનગર)",
+        "native_place": "ગામ - ચરાડા, માણસા, ગાંધીનગર",
+        "location": "અમદાવાદ"
+      }
+    },
+    {
+      "serial": 7,
+      "name": "Shri Ramanbhai R. Chaudhary",
+      "native_place": "Solaiya, Gandhinagar",
+      "location": "USA / CANADA",
+      "amount": 115100000,
+      "gu": {
+        "name": "શ્રી રમણભાઈ આર. ચૌધરી",
+        "native_place": "સોલૈયા, જિ. ગાંધીનગર",
+        "location": "હાલ - USA / CANADA"
+      }
+    },
+    {
+      "serial": 8,
+      "name": "Shri Kanubhai Dahyabhai Chaudhary (Kailash Group, Pramukh Group)",
+      "native_place": "Dagavadiya, Vijapur, Mehsana",
+      "location": "Gandhinagar",
+      "amount": 110000000,
+      "gu": {
+        "name": "શ્રી કનુભાઈ ડાહ્યાભાઈ ચૌધરી (કૈલાશ ગ્રુપ, પ્રમુખ ગ્રુપ)",
+        "native_place": "ગામ - દગાવાડિયા, તા. વિજાપુર, જિ. મહેસાણા",
+        "location": "ગાંધીનગર"
+      }
+    },
+    {
+      "serial": 9,
+      "name": "Shri Babubhai Manilal Chaudhary",
+      "native_place": "Dagavadiya, Vijapur, Mehsana",
+      "location": "Gandhinagar",
+      "amount": 110000000,
+      "gu": {
+        "name": "શ્રી બાબુભાઈ મણીલાલ ચૌધરી",
+        "native_place": "ગામ - દગાવાડિયા, તા. વિજાપુર, જિ. મહેસાણા",
+        "location": "ગાંધીનગર"
+      }
+    },
+    {
+      "serial": 10,
+      "name": "Shri Rameshbhai Bhimjibhai Patel",
+      "native_place": "Madhpura, Banaskantha",
+      "location": "Ahmedabad",
+      "amount": 110000000,
+      "gu": {
+        "name": "શ્રી રમેશભાઈ ભીમજીભાઈ પટેલ",
+        "native_place": "માધપુરા, જિ. બનાસકાંઠા",
+        "location": "અમદાવાદ"
+      }
+    },
+    {
+      "serial": 11,
+      "name": "Shri Muljibhai Chaudhary",
+      "native_place": "Balva, Mehsana",
+      "location": "USA",
+      "amount": 110000000,
+      "gu": {
+        "name": "શ્રી મુળજીભાઈ ચૌધરી",
+        "native_place": "બાલવા, જિ. મહેસાણા",
+        "location": "હાલ - USA"
+      }
+    },
+    {
+      "serial": 12,
+      "name": "Shri Narsinhbhai Desai",
+      "native_place": "Bhadresar, Sabarkantha",
+      "location": "USA",
+      "amount": 50000000,
+      "gu": {
+        "name": "શ્રી નરસિંહભાઈ દેસાઈ",
+        "native_place": "ભદ્રેસર, જિ. સાબરકાંઠા",
+        "location": "હાલ - USA"
+      }
+    },
+    {
+      "serial": 13,
+      "name": "Shri R. D. Patel (C.A.)",
+      "native_place": "Sikarwada, Jalore, Rajasthan",
+      "location": "Ahmedabad",
+      "amount": 50000000,
+      "gu": {
+        "name": "શ્રી આર.ડી. પટેલ (સી.એ.)",
+        "native_place": "સીકરવાડા, જાલોર, રાજસ્થાન",
+        "location": "અમદાવાદ"
+      }
+    },
+    {
+      "serial": 14,
+      "name": "Shri Nathalal D. Chaudhary",
+      "native_place": "Dagavadiya, Vijapur, Mehsana",
+      "location": "Gandhinagar",
+      "amount": 50000000,
+      "gu": {
+        "name": "શ્રી નાથાલાલ ડી. ચૌધરી",
+        "native_place": "ગામ - દગાવાડિયા, તા. વિજાપુર, જિ. મહેસાણા",
+        "location": "ગાંધીનગર"
+      }
+    },
+    {
+      "serial": 15,
+      "name": "Shri N. D. Chaudhary",
+      "native_place": "Ishwarpura (Badpura), Mansa, Gandhinagar",
+      "location": "Gandhinagar",
+      "amount": 50000000,
+      "gu": {
+        "name": "શ્રી એન.ડી. ચૌધરી",
+        "native_place": "ઈશ્વરપુરા (બદપુરા), તા. માણસા, જિ. ગાંધીનગર",
+        "location": "ગાંધીનગર"
+      }
+    },
+    {
+      "serial": 16,
+      "name": "Shri Dineshbhai B. Chaudhary",
+      "native_place": "Boriyavi, Mehsana",
+      "location": "Ahmedabad",
+      "amount": 31100000,
+      "gu": {
+        "name": "શ્રી દિનેશભાઈ બી. ચૌધરી",
+        "native_place": "બોરીયાવી - મહેસાણા",
+        "location": "અમદાવાદ"
+      }
+    },
+    {
+      "serial": 17,
+      "name": "Shri Nanjibhai G. Chaudhary",
+      "native_place": "Kamalpur (Dhinoj), Patan",
+      "location": "A-13, New Mrudul Park, Sola Road, Ahmedabad",
+      "amount": 25100000,
+      "gu": {
+        "name": "શ્રી નાનજીભાઈ જી. ચૌધરી",
+        "native_place": "મુ. કમાલપુર (ધીણોજ), પાટણ",
+        "location": "એ-13 ન્યુ મૃદુલ પાર્ક - સોલા રોડ અમદાવાદ"
+      }
+    },
+    {
+      "serial": 18,
+      "name": "Shri Dashrathbhai D. Chaudhary",
+      "native_place": "Kamalpur (Dhinoj), Patan",
+      "location": "Mehsana",
+      "amount": 25100000,
+      "gu": {
+        "name": "શ્રી દશરથભાઈ ડી. ચૌધરી",
+        "native_place": "મુ. કમાલપુર (ધીણોજ), પાટણ",
+        "location": "મહેસાણા"
+      }
+    },
+    {
+      "serial": 19,
+      "name": "Shri Dahyabhai M. Chaudhary",
+      "native_place": "Dagavadiya, Vijapur, Mehsana",
+      "location": "Gandhinagar",
+      "amount": 20000000,
+      "gu": {
+        "name": "શ્રી ડાહ્યાભાઈ એમ. ચૌધરી",
+        "native_place": "ગામ - દગાવાડિયા, તા. વિજાપુર, જિ. મહેસાણા",
+        "location": "ગાંધીનગર"
+      }
+    },
+    {
+      "serial": 20,
+      "name": "Shri Baldevbhai L. Chaudhary",
+      "native_place": "Dagavadiya, Vijapur, Mehsana",
+      "location": "Gandhinagar",
+      "amount": 20000000,
+      "gu": {
+        "name": "શ્રી બળદેવભાઈ એલ. ચૌધરી",
+        "native_place": "ગામ - દગાવાડિયા, તા. વિજાપુર, જિ. મહેસાણા",
+        "location": "ગાંધીનગર"
+      }
+    },
+    {
+      "serial": 21,
+      "name": "Shri Arvindbhai B. Chaudhary",
+      "native_place": "Samau, Gojariya, Gandhinagar",
+      "location": "Gandhinagar",
+      "amount": 15100000,
+      "gu": {
+        "name": "શ્રી અરવિંદભાઈ બી. ચૌધરી",
+        "native_place": "સમૌ - ગોજારીયા - ગાંધીનગર",
+        "location": "ગાંધીનગર"
+      }
+    },
+    {
+      "serial": 22,
+      "name": "Shri Deni Manabhai Chaudhary",
+      "native_place": "Samau, Gojariya, Gandhinagar",
+      "location": "USA",
+      "amount": 15100000,
+      "gu": {
+        "name": "શ્રી ડેની માનાભાઈ ચૌધરી",
+        "native_place": "સમૌ - ગોજારીયા - ગાંધીનગર",
+        "location": "હાલ - USA"
+      }
+    },
+    {
+      "serial": 23,
+      "name": "Shri Shankarbhai Lagdhirbhai Chaudhary",
+      "native_place": "Vadnagar (Radhanpur), Banaskantha",
+      "location": "Gandhinagar - Mantri Nivas",
+      "amount": 12500000,
+      "gu": {
+        "name": "શ્રી શંકરભાઈ લગધીરભાઈ ચૌધરી",
+        "native_place": "વડનગર (રાધનપુર), બા.કાં.",
+        "location": "ગાંધીનગર - મંત્રી નિવાસ"
+      }
+    },
+    {
+      "serial": 24,
+      "name": "Gujarat Police Anjana Chaudhary Samaj officers and staff",
+      "native_place": "Shri Satishbhai DySP (S M Chaudhari); Shri Dharmendrabhai Chaudhary DySP",
+      "location": "Gujarat Police Anjana Chaudhary Samaj",
+      "amount": 12510528,
+      "gu": {
+        "name": "ગુજરાત પોલીસ આંજણા ચૌધરી સમાજ કે અધિકારી - કર્મચારી ભાઈ બહેન",
+        "native_place": "શ્રી સતીશભાઈ Dysp (S M Chaudhari), શ્રી ધર્મેન્દ્રભાઈ ચૌધરી Dysp",
+        "location": "ગુજરાત પોલીસ આંજણા ચૌધરી સમાજ"
+      }
+    },
+    {
+      "serial": 25,
+      "name": "Shri Dashrathbhai S. Chaudhary (D.S.)",
+      "native_place": "Pamol, Vijapur, Mehsana",
+      "location": "Gandhinagar",
+      "amount": 12500000,
+      "gu": {
+        "name": "શ્રી દશરથભાઈ એસ. ચૌધરી (ડી.એસ.)",
+        "native_place": "ગામ - પામોલ, તા. વિજાપુર, જિ. મહેસાણા",
+        "location": "ગાંધીનગર"
+      }
+    },
+    {
+      "serial": 26,
+      "name": "Shri Mukeshbhai S. Chaudhary",
+      "native_place": "Pamol, Vijapur, Mehsana",
+      "location": "Gandhinagar",
+      "amount": 12500000,
+      "gu": {
+        "name": "શ્રી મુકેશભાઈ એસ. ચૌધરી",
+        "native_place": "ગામ - પામોલ, તા. વિજાપુર, જિ. મહેસાણા",
+        "location": "ગાંધીનગર"
+      }
+    },
+    {
+      "serial": 27,
+      "name": "Shri Devjibhai M. Patel",
+      "native_place": "Sanchore, Jalore, Rajasthan",
+      "location": "Ahmedabad",
+      "amount": 11111111,
+      "gu": {
+        "name": "શ્રી દેવજીભાઈ એમ. પટેલ",
+        "native_place": "સાંચોર, જિ. ઝાલોર, રાજેસ્થાન",
+        "location": "અમદાવાદ"
+      }
+    },
+    {
+      "serial": 28,
+      "name": "Shri Megharamji S. Chaudhary",
+      "native_place": "Pratappura, Sanchore, Jalore, Rajasthan",
+      "location": "Gandhidham, Kutch",
+      "amount": 11111111,
+      "gu": {
+        "name": "શ્રી મેઘારામજી એસ ચૌધરી",
+        "native_place": "ગામ - પ્રતાપપુરા - સાંચોર, જિલ્લા ઝાલોર, રાજેસ્થાન",
+        "location": "ગાંધીધામ - કચ્છ"
+      }
+    },
+    {
+      "serial": 29,
+      "name": "Shri Motibhai Hirabhai Patel",
+      "native_place": "Takrva (Lakhni), Lakhni, Banaskantha",
+      "location": "Vaishnodevi, Ahmedabad",
+      "amount": 11111111,
+      "gu": {
+        "name": "શ્રી મોતીભાઈ હિરાભાઈ પટેલ",
+        "native_place": "મુ. ટકરવા (લાખણી), તા. લાખણી, જિ. બી.કે.",
+        "location": "વૈષ્ણવદેવી અમદાવાદ"
+      }
+    },
+    {
+      "serial": 30,
+      "name": "Shri Narsinhbhai Ganeshbhai Chaudhary",
+      "native_place": "Magroda, Visnagar, Mehsana",
+      "location": "Mehsana",
+      "amount": 10100000,
+      "gu": {
+        "name": "શ્રી નરસિંહભાઈ ગણેશભાઈ ચૌધરી",
+        "native_place": "મુ. મગરોડા, તા. વિસનગર, જિ. મહેસાણા",
+        "location": "મહેસાણા"
+      }
+    },
+    {
+      "serial": 31,
+      "name": "Shri Natubhai Somabhai Chaudhary",
+      "native_place": "Rampura (Amja), Mansa, Gandhinagar",
+      "location": "",
+      "amount": 10000000,
+      "gu": {
+        "name": "શ્રી નટુભાઈ સોમાભાઈ ચૌધરી",
+        "native_place": "મુ. રામપુરા (આમજા), તા. માણસા, જિ. ગાંધીનગર",
+        "location": ""
+      }
+    },
+    {
+      "serial": 32,
+      "name": "Shri Pravinbhai Chaudhary, Shri Pradipbhai Chaudhary, Shri Sureshbhai Chaudhary (Boriyavi), Raj Foundation",
+      "native_place": "Boriyavi, Mehsana",
+      "location": "",
+      "amount": 10000000,
+      "gu": {
+        "name": "શ્રી પ્રવિણભાઈ ચૌધરી, શ્રી પ્રદિપભાઈ ચૌધરી, શ્રી સુરેશભાઈ ચૌધરી (બોરીયાવી), રાજ ફાઉન્ડેશન",
+        "native_place": "બોરીયાવી - મહેસાણા",
+        "location": ""
+      }
+    },
+    {
+      "serial": 33,
+      "name": "Shri Jesangbhai V. Chaudhary",
+      "native_place": "Pamol, Vijapur, Mehsana",
+      "location": "Ahmedabad",
+      "amount": 10000000,
+      "gu": {
+        "name": "શ્રી જેસંગભાઈ વી. ચૌધરી",
+        "native_place": "ગામ - પામોલ, તા. વિજાપુર, જિ. મહેસાણા",
+        "location": "અમદાવાદ"
+      }
+    },
+    {
+      "serial": 34,
+      "name": "Shri Ashokbhai B. Chaudhary",
+      "native_place": "Chitrodipura, Mehsana",
+      "location": "Mehsana",
+      "amount": 10000000,
+      "gu": {
+        "name": "શ્રી અશોકભાઈ બી. ચૌધરી",
+        "native_place": "મુ. ચિત્રોડીપુરા, તા. મહેસાણા",
+        "location": "હાલ - મહેસાણા"
+      }
+    },
+    {
+      "serial": 35,
+      "name": "Shri Umeshbhai H. Chaudhary",
+      "native_place": "Rupal (Vadgam), Banaskantha",
+      "location": "USA",
+      "amount": 10000000,
+      "gu": {
+        "name": "શ્રી ઉમેશભાઈ એચ. ચૌધરી",
+        "native_place": "રૂપાલ (વડગામ), બનાસકાંઠા",
+        "location": "હાલ - USA"
+      }
+    },
+    {
+      "serial": 36,
+      "name": "Shri Somabhai Shankarbhai Chaudhary",
+      "native_place": "Kamalpur (Gothva), Visnagar, Mehsana",
+      "location": "Gandhinagar",
+      "amount": 10000000,
+      "gu": {
+        "name": "શ્રી સોમાભાઈ શંકરભાઈ ચૌધરી",
+        "native_place": "મુ. કમાલપુર (ગોઠવા), તા. વિસનગર, જિ. મહેસાણા",
+        "location": "હાલ - ગાંધીનગર"
+      }
+    },
+    {
+      "serial": 37,
+      "name": "Shri Bhalendrabhai Akherajbhai Chaudhary",
+      "native_place": "Boratwada, Patan",
+      "location": "Patan",
+      "amount": 10000000,
+      "gu": {
+        "name": "શ્રી ભલેન્દ્રભાઈ અખેરાજભાઈ ચૌધરી",
+        "native_place": "ગામ - બોરતવાડા, તા./જિ. પાટણ",
+        "location": "પાટણ"
+      }
+    },
+    {
+      "serial": 38,
+      "name": "Shri Prakashbhai Govindbhai Chaudhary",
+      "native_place": "Brahmanwada, Chanasma, Patan",
+      "location": "Brahmanwada (USA)",
+      "amount": 10000000,
+      "gu": {
+        "name": "શ્રી પ્રકાશભાઈ ગોવિંદભાઈ ચૌધરી",
+        "native_place": "મુ. બ્રામણવાડા, તા. ચાણસમા, જિ. પાટણ",
+        "location": "બ્રામણવાડા (USA)"
+      }
+    },
+    {
+      "serial": 39,
+      "name": "Shri Kesharbhai V. Bhatol",
+      "native_place": "Patosan, Palanpur, Banaskantha",
+      "location": "Surat",
+      "amount": 10000000,
+      "gu": {
+        "name": "શ્રી કેશરભાઈ વી. ભટોળ",
+        "native_place": "મુ. પટોસણ, તા. પાલનપુર, જિ. બી.કે.",
+        "location": "(સુરત)"
+      }
+    },
+    {
+      "serial": 40,
+      "name": "Shri Virsangbhai Fuljibhai Chaudhary",
+      "native_place": "Mandali, Kheralu, Mehsana",
+      "location": "Ahmedabad",
+      "amount": 10000000,
+      "gu": {
+        "name": "શ્રી વિરસંગભાઈ ફુલજીભાઈ ચૌધરી",
+        "native_place": "મુ. મંડાલી, તા. ખેરાલુ, જિ. મહેસાણા",
+        "location": "(અમદાવાદ)"
+      }
+    },
+    {
+      "serial": 41,
+      "name": "Shri Ramjibhai Dalsangbhai Desai (RD)",
+      "native_place": "Kheralu, Mehsana",
+      "location": "Ahmedabad",
+      "amount": 10000000,
+      "gu": {
+        "name": "શ્રી રામજીભાઈ દલસંગભાઈ દેસાઈ (RD)",
+        "native_place": "મુ./તા. ખેરાલુ, જિ. મહેસાણા",
+        "location": "હાલ - અમદાવાદ"
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "notes": "New AI-assisted profile portraits recreated from the supplied donor references on the existing donor background. Original poster files remain archived. See donor-generation-prompts.json for prompts and references.",
+  "portraits": [
+    {
+      "key": "manilal",
+      "name": "Shri Manilal Karshandas Chaudhary (President, Anjana Dham)",
+      "source_reference": "original-1cr-register:1",
+      "file": "output/imagegen/donors/manilal-portrait.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "c1e2f458c51ebbc93ba033f220f9aef4258224028161b27f0fa4434f87e09288",
+      "filename": "7394486e-2fc2-4e78-a142-df951c6bf214.png",
+      "previous_filename": "acfe0022-a62d-4b67-9bc9-3a7709a39ae0.png"
+    },
+    {
+      "key": "haribhai",
+      "name": "Shri Haribhai Veljibhai Chaudhary (Akhil Anjana Kelavani Mandal, Gandhinagar)",
+      "source_reference": "original-1cr-register:6",
+      "file": "output/imagegen/donors/haribhai-portrait.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "9447fa27a2003cfec64592203a464570ff32bf66bc409eaa8bd716a9413be8ad",
+      "filename": "695fab50-7973-49dd-adff-ec66d2c77a4a.png",
+      "previous_filename": "3c7a93ec-c3a0-409b-abf1-1602fd57d4f7.png"
+    },
+    {
+      "key": "babubhai",
+      "name": "Shri Babubhai Manilal Chaudhary",
+      "source_reference": "original-1cr-register:9",
+      "file": "output/imagegen/donors/babubhai-portrait.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "3f0f91aaccd87504739084691f399ec2a0d892a1731e50ae557ab478fb5d1cb3",
+      "filename": "8fbcac69-3baf-42d1-860b-bb2c2953db26.png",
+      "previous_filename": "a04ee44f-5da8-494a-bb2c-0466832b8c44.png"
+    },
+    {
+      "key": "kanubhai",
+      "name": "Shri Kanubhai Dahyabhai Chaudhary (Kailash Group, Pramukh Group)",
+      "source_reference": "original-1cr-register:8",
+      "file": "output/imagegen/donors/kanubhai-portrait.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "4d73d97830af5904f72ae87bce4448a52d7f7bdd5572c9be2dbf492e57db02ba",
+      "filename": "450013e2-0444-486c-bb75-66f7a829d95e.png",
+      "previous_filename": "768e9007-c136-4128-ac5e-68693f1acb4d.png"
+    },
+    {
+      "key": "rameshbhai",
+      "name": "Shri Rameshbhai Bhimjibhai Patel",
+      "source_reference": "original-1cr-register:10",
+      "file": "output/imagegen/donors/rameshbhai-portrait.png",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "8ebc785da1e119ebba24d9576d377f5745f420cc84a3de062709837904ad5c1f",
+      "filename": "8ab1681f-0054-4eea-83e2-1493d17e3790.png",
+      "previous_filename": "52938f71-2ea4-4605-a28e-ff1ed42f422a.png"
+    }
+  ]
+}
