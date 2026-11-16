@@ -28,9 +28,16 @@ const schema = Joi.object({
   status: Joi.string().valid('active', 'inactive').default('active'),
   translations: Joi.object({ hi: Joi.object().pattern(Joi.string().valid('name','location','native_place','initiative','photo_alt'), Joi.string().allow('',null)), gu: Joi.object().pattern(Joi.string().valid('name','location','native_place','initiative','photo_alt'), Joi.string().allow('',null)) }).optional(),
 });
+const donorIds = Joi.array().items(Joi.number().integer().positive().max(2147483647).required()).unique().min(1).required();
+const featuredOrderSchema = Joi.object({ donorIds, previousIds: donorIds });
+
 router.get('/', asyncHandler(async (req,res) => successResponse(res, 'Donors fetched', await service.getDonors({ ...req.query, status: 'active' }))));
 router.use(auth);
 router.get('/manage', permission('donors.view'), asyncHandler(async (req,res) => successResponse(res, 'Donors fetched', await service.getDonors(req.query))));
+router.put('/featured-order', permission('donors.update'), validate(featuredOrderSchema), asyncHandler(async (req, res) => {
+  const order = await service.reorderFeaturedDonors(req.body);
+  return successResponse(res, 'Top donor order saved', order);
+}));
 router.get('/:id', permission('donors.view'), asyncHandler(async (req,res) => successResponse(res, 'Donor fetched', await service.getDonor(req.params.id, req.query.lang))));
 router.post('/', permission('donors.create'), validate(schema), asyncHandler(async (req,res) => successResponse(res, 'Donor created', await service.saveDonor(null, req.body), 201)));
 router.put('/:id', permission('donors.update'), validate(schema), asyncHandler(async (req,res) => successResponse(res, 'Donor updated', await service.saveDonor(req.params.id, req.body))));
