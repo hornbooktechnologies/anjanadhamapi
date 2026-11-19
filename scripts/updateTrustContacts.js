@@ -5,11 +5,11 @@ async function updateTrustContacts() {
   return transaction(async connection => {
     const [records] = await connection.execute('SELECT id FROM contact_details LIMIT 1 FOR UPDATE');
     if (records.length) {
-      await connection.execute('UPDATE contact_details SET phone = ?, email = ? WHERE id = ?', [contact.phone, contact.baseEmail, records[0].id]);
+      await connection.execute('UPDATE contact_details SET phone = ?, email = ?, address = ? WHERE id = ?', [contact.phone, contact.baseEmail, contact.address, records[0].id]);
     } else {
       await connection.execute('INSERT INTO contact_details (phone, email, address, footer_description) VALUES (?, ?, ?, ?)', [
         contact.phone, contact.baseEmail,
-        'Anjana Dham, Highway, near Ahmedabad-Mehsana, Kalol, Jamyatpura, Adalaj, Gujarat 382423',
+        contact.address,
         'Dedicated to education, values, student welfare, and community service. Empowering youth with cultural grounding, modern learning, and practical support for social progress.',
       ]);
     }
