@@ -1,5 +1,12 @@
 const { query, transaction } = require('../../config/database');
 const AppError = require('../../utils/AppError');
+const { overlayEntityTranslations } = require('../translations/translations.service');
+
+function localizeMembers(members, language) {
+  return overlayEntityTranslations('team_members', members, language, [
+    'name', 'designation', 'location', 'description', 'photo_alt',
+  ]);
+}
 
 let initialization;
 function ensureTeamGroups() {
@@ -35,7 +42,7 @@ async function initialize() {
     SELECT DISTINCT group_name, 3 FROM team_members WHERE group_name IS NOT NULL AND TRIM(group_name) <> ''`);
 }
 
-async function getGroups({ status, include_members } = {}) {
+async function getGroups({ status, include_members, lang } = {}) {
   await ensureTeamGroups();
   const params = [];
   let where = '';
@@ -44,13 +51,17 @@ async function getGroups({ status, include_members } = {}) {
     COALESCE(SUM(m.status = 'active'), 0) AS active_member_count
     FROM team_groups g LEFT JOIN team_members m ON m.group_name = g.title
     ${where} GROUP BY g.id ORDER BY g.sequence ASC, g.id ASC`, params);
-  if (include_members !== 'true') return groups;
+  if (include_members !== 'true') {
+    return overlayEntityTranslations('team_groups', groups, lang, ['title', 'description']);
+  }
   const members = await query(`SELECT m.* FROM team_members m
     INNER JOIN team_groups g ON g.title = m.group_name
     WHERE m.status = 'active' AND g.status = 'active' ORDER BY m.sequence ASC, m.id ASC`);
-  return groups.filter(group => group.status === 'active').map(group => ({
-    ...group, members: members.filter(member => member.group_name === group.title),
+  const localizedMembers = await localizeMembers(members, lang);
+  const activeGroups = groups.filter(group => group.status === 'active').map(group => ({
+    ...group, members: localizedMembers.filter(member => member.group_name === group.title),
   }));
+  return overlayEntityTranslations('team_groups', activeGroups, lang, ['title', 'description']);
 }
 
 async function getGroup(id) {
@@ -107,4 +118,4 @@ async function deleteGroup(id) {
   return { id: Number(id), deleted: true };
 }
 
-module.exports = { ensureTeamGroups, getGroups, getGroup, validateMemberGroup, saveGroup, deleteGroup };
+module.exports = { ensureTeamGroups, getGroups, getGroup, validateMemberGroup, saveGroup, deleteGroup, localizeMembers };

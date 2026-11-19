@@ -1,6 +1,7 @@
 const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 let groups, members, nextId, tableExists, columnType, locationExists, calls, service;
+let translations;
 const servicePath = require.resolve('../src/modules/team/team-groups.service');
 const databasePath = require.resolve('../src/config/database');
 const equal = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
@@ -24,6 +25,10 @@ async function query(input, values = []) {
     active_member_count: members.filter(member => equal(member.group_name, group.title) && member.status === 'active').length,
   })).sort((a, b) => a.sequence - b.sequence || a.id - b.id);
   if (sql.startsWith('SELECT m.*')) return members.filter(member => member.status === 'active' && groups.some(group => equal(group.title, member.group_name) && group.status === 'active'));
+  if (sql.includes('FROM content_translations')) {
+    const [type, language, ...ids] = values;
+    return translations.filter(row => row.type === type && row.language === language && ids.includes(row.entity_id));
+  }
   if (sql.startsWith('SELECT * FROM team_groups WHERE title')) return groups.filter(group => equal(group.title, values[0])).map(group => ({ ...group }));
   if (sql.startsWith('SELECT * FROM team_groups WHERE id')) return groups.filter(group => group.id === Number(values[0])).map(group => ({ ...group }));
   if (sql.startsWith('INSERT INTO team_groups')) {
@@ -50,6 +55,7 @@ require.cache[databasePath] = { id: databasePath, filename: databasePath, loaded
 } };
 beforeEach(() => {
   groups = []; nextId = 1; tableExists = false; columnType = "enum('Board of Directors','Leadership')"; locationExists = false; calls = [];
+  translations = [];
   members = [{ id: 1, name: 'Existing person', group_name: 'Leadership', status: 'active', photo_url: '/uploads/original.webp', sequence: 1 }];
   delete require.cache[servicePath]; service = require(servicePath);
 });
@@ -94,4 +100,19 @@ test('deleting a group with active or inactive members is rejected; empty groups
   await service.deleteGroup(empty.id);
   assert.equal(groups.some(group => group.id === empty.id), false);
   await service.getGroups(); assert.equal(groups.some(group => group.id === empty.id), false);
+});
+
+test('localized team groups keep members assigned by their original group title', async () => {
+  const original = (await service.getGroups()).find(group => group.title === 'Leadership');
+  translations = [
+    { type: 'team_groups', language: 'hi', entity_id: original.id, field_name: 'title', translated_value: 'नेतृत्व' },
+    { type: 'team_members', language: 'hi', entity_id: 1, field_name: 'name', translated_value: 'श्री चौधरी' },
+  ];
+  const result = await service.getGroups({ status: 'active', include_members: 'true', lang: 'hi' });
+  const localized = result.find(group => group.id === original.id);
+  assert.equal(localized.title, 'नेतृत्व');
+  assert.equal(localized.members[0].name, 'श्री चौधरी');
+  assert.equal(localized.members[0].photo_url, members[0].photo_url);
+  const english = await service.getGroups({ status: 'active', include_members: 'true', lang: 'en' });
+  assert.equal(english.find(group => group.id === original.id).members[0].name, 'Existing person');
 });

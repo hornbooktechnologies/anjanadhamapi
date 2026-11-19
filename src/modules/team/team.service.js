@@ -3,7 +3,7 @@ const AppError = require("../../utils/AppError");
 const { deleteStoredFile } = require("../../utils/fileUpload");
 const { changeProfileWithCleanup } = require('../../utils/profileCleanup');
 const { getNextSequence } = require("../../utils/sequence");
-const { validateMemberGroup, ensureTeamGroups } = require('./team-groups.service');
+const { validateMemberGroup, ensureTeamGroups, localizeMembers } = require('./team-groups.service');
 
 async function hasTable(tableName) {
   const rows = await query(
@@ -107,7 +107,7 @@ async function getMembers(filters = {}) {
   const last_page = Math.ceil(total / limit) || 1;
 
   return {
-    data,
+    data: await localizeMembers(data, filters.lang),
     pagination: {
       total,
       per_page: limit,
