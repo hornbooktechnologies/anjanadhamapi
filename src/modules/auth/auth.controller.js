@@ -3,6 +3,7 @@ const { generateAccessToken, generateRefreshToken } = require("../../utils/jwt")
 const { successResponse } = require("../../utils/response");
 const AppError = require("../../utils/AppError");
 const { sendMail } = require("../../utils/mailer");
+const { getDemoSessionSeconds } = require("../../utils/demoLogin");
 const { deliverLoginOtp } = require('../../utils/loginOtpDelivery');
 const env = require("../../config/env");
 const bcrypt = require("bcryptjs");
@@ -35,6 +36,15 @@ const login = async (req, res) => {
 
   if (user.status !== "active") {
     throw new AppError("Your account is not active.", 403);
+  }
+
+  const demoSessionSeconds = getDemoSessionSeconds(user.email);
+  if (demoSessionSeconds > 0) {
+    const { id, name, email, status, role_id, role } = user;
+    return successResponse(res, "Login successful", {
+      user: { id, name, email, status, role_id, role },
+      token: generateAccessToken({ id, email, demoLogin: true }, demoSessionSeconds),
+    });
   }
 
   const { otp } = await authService.createLoginOtp(user.id);

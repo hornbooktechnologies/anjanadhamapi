@@ -1,4 +1,5 @@
 const { verifyAccessToken } = require("../utils/jwt");
+const { getDemoSessionSeconds } = require("../utils/demoLogin");
 const AppError = require("../utils/AppError");
 const { query } = require("../config/database");
 
@@ -21,6 +22,10 @@ module.exports = async (req, res, next) => {
       decoded = verifyAccessToken(token);
     } catch (err) {
       return next(new AppError("Invalid token or token expired. Please login again.", 401));
+    }
+
+    if (decoded.demoLogin && !getDemoSessionSeconds(decoded.email)) {
+      return next(new AppError("The demo session has ended. Please login again.", 401));
     }
 
     // Fetch user and check status

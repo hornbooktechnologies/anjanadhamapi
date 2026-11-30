@@ -32,6 +32,8 @@ async function query(sql, params = []) {
 mockModule('../src/config/database', { query, transaction: callback => callback({ execute: async (...args) => [await query(...args)] }) });
 mockModule('../src/utils/mailer', { sendMail: async options => { mail.push(options); } });
 const controller = require('../src/modules/auth/auth.controller');
+const authMiddleware = require('../src/middlewares/auth.middleware');
+const { verifyAccessToken } = require('../src/utils/jwt');
 const app = express(); app.use(express.json());
 app.post('/login', (req,res,next) => controller.login(req,res).catch(next));
 app.post('/verify', (req,res,next) => controller.verifyLoginOtp(req,res).catch(next));
@@ -40,6 +42,7 @@ const password = 'Only-for-isolated-tests-123';
 beforeEach(async () => {
   user = { id: 1, name: 'Test admin', email: 'admin@example.test', password: await bcrypt.hash(password, 4), status: 'active' };
   otpRows = []; mail = []; env.nodeEnv = 'development'; env.otp.logToConsole = true; delete process.env.VERCEL;
+  env.demoLogin = undefined;
 });
 async function request(t, route, body) {
   const server = app.listen(0, '127.0.0.1');
@@ -96,4 +99,32 @@ test('expired console OTP is rejected', async t => {
   const login = await request(t, '/login', credentials()); const code = login.logs.find(line => line[0] === 'OTP:')[1];
   otpRows[0].expires_at = new Date(0);
   assert.equal((await request(t, '/verify', { email: user.email, otp: code })).status, 400);
+});
+
+test('the configured demo account gets a short session after password verification', async t => {
+  env.demoLogin = { email: user.email, endsAt: Date.now() + 60_000 };
+  const invalid = await request(t, '/login', { email: user.email, password: 'Not-the-password' });
+  assert.equal(invalid.status, 401);
+  const result = await request(t, '/login', credentials());
+  assert.equal(result.status, 200);
+  assert.equal(result.body.data.user.id, user.id);
+  assert.equal(result.body.data.user.password, undefined);
+  assert.equal(result.body.data.refreshToken, undefined);
+  const token = result.body.data.token;
+  const session = verifyAccessToken(token);
+  assert.equal(session.demoLogin, true);
+  assert.ok(session.exp * 1000 <= env.demoLogin.endsAt);
+  assert.equal(otpRows.length, 0);
+  assert.equal(mail.length, 0);
+
+  env.demoLogin = undefined;
+  const error = await new Promise(resolve => authMiddleware({ headers: { authorization: `Bearer ${token}` } }, {}, resolve));
+  assert.equal(error.statusCode, 401);
+});
+
+test('other accounts and expired demo settings follow the regular OTP flow', async t => {
+  env.demoLogin = { email: 'someone-else@example.test', endsAt: Date.now() + 60_000 };
+  assert.equal((await request(t, '/login', credentials())).body.data.requiresOtp, true);
+  env.demoLogin = { email: user.email, endsAt: Date.now() - 1000 };
+  assert.equal((await request(t, '/login', credentials())).body.data.requiresOtp, true);
 });

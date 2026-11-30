@@ -4,9 +4,9 @@ const env = require("../config/env");
 /**
  * Generate a JWT Access Token
  */
-const generateAccessToken = (payload) => {
+const generateAccessToken = (payload, expiresIn = env.jwt.expiry) => {
   return jwt.sign(payload, env.jwt.secret, {
-    expiresIn: env.jwt.expiry,
+    expiresIn,
   });
 };
 

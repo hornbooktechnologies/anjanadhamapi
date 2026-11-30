@@ -42,4 +42,8 @@ module.exports = {
     recipientEmail:
       process.env.LOGIN_OTP_RECIPIENT_EMAIL || "panchal.mehul6015@gmail.com",
   },
+  demoLogin: {
+    email: process.env.DEMO_PASSWORD_LOGIN_EMAIL?.trim().toLowerCase(),
+    endsAt: Date.parse(process.env.DEMO_PASSWORD_LOGIN_UNTIL || ""),
+  },
 };
