@@ -1,3 +1,4 @@
 {
+  "fluid": true,
   "crons": [{ "path": "/api/v1/media/cleanup", "schedule": "0 3 * * *" }]
 }

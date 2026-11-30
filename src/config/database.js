@@ -1,6 +1,13 @@
 const mysql = require("mysql2/promise");
+const { attachDatabasePool } = require("@vercel/functions");
+const { setTimeout: delay } = require("node:timers/promises");
 const env = require("./env");
 const AppError = require("../utils/AppError");
+
+const runsOnVercel = process.env.VERCEL === "1";
+const idleTimeout = 5_000;
+const connectionRetryDelays = [150, 350];
+const DB_CONNECTION_LIMIT_ERRORS = new Set(["ER_TOO_MANY_USER_CONNECTIONS", "ER_CON_COUNT_ERROR"]);
 
 const DB_CONNECTIVITY_ERROR_CODES = new Set([
   "ETIMEDOUT",
@@ -21,11 +28,29 @@ const pool = mysql.createPool({
   port: env.db.port,
   connectTimeout: env.db.connectTimeout,
   waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
+  connectionLimit: runsOnVercel ? 2 : 10,
+  ...(runsOnVercel ? { maxIdle: 1, idleTimeout, queueLimit: 32 } : {}),
   enableKeepAlive: true,
   keepAliveInitialDelay: 0,
 });
+
+if (runsOnVercel) {
+  // The mysql2 promise pool forwards release events but does not expose config.
+  attachDatabasePool({ config: { idleTimeout }, on: pool.on.bind(pool) });
+}
+
+async function acquireConnection() {
+  // Only retry connection acquisition. Replaying SQL could duplicate a write.
+  for (const retryDelay of connectionRetryDelays) {
+    try {
+      return await pool.getConnection();
+    } catch (error) {
+      if (!DB_CONNECTION_LIMIT_ERRORS.has(error.code)) throw error;
+      await delay(retryDelay + Math.floor(Math.random() * 100));
+    }
+  }
+  return pool.getConnection();
+}
 
 function getDatabaseErrorDetails(error) {
   return {
@@ -42,12 +67,11 @@ function isDatabaseConnectivityError(error) {
 }
 
 function toOperationalDatabaseError(error) {
-  if (!isDatabaseConnectivityError(error)) {
-    return error;
-  }
+  const busy = DB_CONNECTION_LIMIT_ERRORS.has(error.code) || error.message === "Queue limit reached.";
+  if (!busy && !isDatabaseConnectivityError(error)) return error;
 
   const appError = new AppError(
-    "Database connection unavailable. Please verify live server access to the database host and port.",
+    busy ? "The database is temporarily busy. Please try again." : "Database connection unavailable. Please try again.",
     503
   );
   appError.code = error.code;
@@ -62,10 +86,14 @@ function toOperationalDatabaseError(error) {
  * @returns {Promise<Array>} Results from query execution
  */
 async function query(sql, params = []) {
+  let connection;
   try {
-    const [results] = await pool.query({ sql, timeout: env.db.queryTimeout }, params);
+    connection = await acquireConnection();
+    const [results] = await connection.query({ sql, timeout: env.db.queryTimeout }, params);
     return results;
   } catch (error) {
+    // The server may still be processing a command after a local query timeout.
+    if (error.code === "PROTOCOL_SEQUENCE_TIMEOUT") connection?.destroy();
     console.error("Database query error:", {
       sql,
       dbHost: env.db.host,
@@ -73,6 +101,8 @@ async function query(sql, params = []) {
       error: getDatabaseErrorDetails(error),
     });
     throw toOperationalDatabaseError(error);
+  } finally {
+    connection?.release();
   }
 }
 
@@ -83,7 +113,7 @@ async function query(sql, params = []) {
 async function transaction(callback) {
   let connection;
   try {
-    connection = await pool.getConnection();
+    connection = await acquireConnection();
     await connection.beginTransaction();
     const result = await callback(connection);
     await connection.commit();
@@ -93,6 +123,7 @@ async function transaction(callback) {
       try {
         await connection.rollback();
       } catch (rollbackError) {
+        connection.destroy();
         console.error("Database rollback error:", {
           dbHost: env.db.host,
           dbName: env.db.database,
