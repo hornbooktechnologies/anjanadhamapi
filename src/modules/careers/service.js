@@ -2,10 +2,16 @@ const { query } = require('../../config/database');
 const AppError = require('../../utils/AppError');
 const { saveDocument, readDocument, discardDocument } = require('./storage');
 
-function listPositions(publicOnly = false) {
+async function listPositions(publicOnly = false) {
   const condition = publicOnly ? "WHERE status = 'open'" : '';
-  return query(`SELECT id, title, department, type, location, experience, summary, status
-    FROM career_positions ${condition} ORDER BY id DESC`);
+  try {
+    return await query(`SELECT id, title, department, type, location, experience, summary, status
+      FROM career_positions ${condition} ORDER BY id DESC`);
+  } catch (error) {
+    // No positions can have been published before the Careers migration runs.
+    if (publicOnly && error.code === 'ER_NO_SUCH_TABLE') return [];
+    throw error;
+  }
 }
 
 async function savePosition(id, { title, department, type, location, experience, summary, status }) {
