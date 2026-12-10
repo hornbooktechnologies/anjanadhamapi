@@ -3,6 +3,7 @@ const path = require("path");
 const bcrypt = require("bcryptjs");
 const { query, transaction } = require("../config/database");
 const { ensureAnnouncementSchedule } = require("../modules/news/news.schedule");
+const { enableCareers } = require("../modules/careers/schema");
 
 async function hasColumn(tableName, columnName) {
   const rows = await query(
@@ -388,6 +389,7 @@ async function migrate() {
     }
 
     await ensureAnnouncementSchedule();
+    await enableCareers();
     if (await hasColumn("news_categories", "category_type")) {
       await query("ALTER TABLE news_categories DROP COLUMN category_type");
     }

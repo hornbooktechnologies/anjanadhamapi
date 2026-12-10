@@ -8,6 +8,7 @@
     "dev": "nodemon --watch src --watch .env --watch .env.local --ext js,json,env,local src/server.js",
     "db:migrate": "node src/database/migrate.js",
     "announcements:enable": "node scripts/enableAnnouncements.js",
+    "careers:enable": "node scripts/enableCareers.js",
     "content:import-frontend": "node scripts/importFrontendContent.js",
     "donors:import-original": "node scripts/importOriginalDonors.js",
     "uploads:migrate-legacy": "node scripts/migrateLegacyUploads.js",

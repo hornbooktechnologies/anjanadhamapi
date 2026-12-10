@@ -97,6 +97,12 @@ Uploaded files should be stored outside the API repository so they survive code 
 - For local development, `UPLOAD_DIR=./uploads` uses the project's local upload folders.
 - Old files in the legacy `uploads/` folder are still served for backward compatibility, but new uploads should use the external path.
 
+### Careers
+
+Run `npm run careers:enable` against the database the API uses. This creates the position and application tables and registers Careers permissions. Super Admins can manage both sections. Other staff need the corresponding `careers.positions.*` or `careers.applications.*` permissions assigned to their roles.
+
+On a persistent server, candidate PDFs go under `UPLOAD_DIR/.private/career-applications` using generated filenames. Include this directory in upload backups. On Vercel, configure `CAREERS_BLOB_READ_WRITE_TOKEN` with a private Blob store token. The backend uses the same upload prefix in that store. MySQL holds the application and its storage reference, and the admin download route checks application-view permission.
+
 ### 3. Run Migrations & Seeding
 This command sets up the tables and inserts default Super Admin role, permissions, and a default admin user.
 ```bash

@@ -72,6 +72,7 @@ app.get('/uploads/*', (req, res, next) => {
 app.use(
   "/uploads",
   express.static(uploadDirectory, {
+    dotfiles: "deny",
     setHeaders: (res, path) => {
       res.setHeader("Access-Control-Allow-Origin", "*");
       res.setHeader("Content-Disposition", "inline");

@@ -85,6 +85,7 @@ router.use("/contact-enquiries", contactEnquiriesRoutes);
 router.use("/donations", require('../modules/donations/donations.routes'));
 router.use("/translations", translationsRoutes);
 router.use("/documents", documentsRoutes);
+router.use("/careers", require("../modules/careers/routes"));
 
 module.exports = router;
 
