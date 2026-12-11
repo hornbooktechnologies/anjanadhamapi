@@ -38,7 +38,7 @@ router.put('/featured-order', permission('donors.update'), validate(featuredOrde
   const order = await service.reorderFeaturedDonors(req.body);
   return successResponse(res, 'Top donor order saved', order);
 }));
-router.get('/:id', permission('donors.view'), asyncHandler(async (req,res) => successResponse(res, 'Donor fetched', await service.getDonor(req.params.id, req.query.lang))));
+router.get('/:id', permission('donors.view'), asyncHandler(async (req,res) => successResponse(res, 'Donor fetched', await service.getDonorDetails(req.params.id, req.query.lang))));
 router.post('/', permission('donors.create'), validate(schema), asyncHandler(async (req,res) => successResponse(res, 'Donor created', await service.saveDonor(null, req.body), 201)));
 router.put('/:id', permission('donors.update'), validate(schema), asyncHandler(async (req,res) => successResponse(res, 'Donor updated', await service.saveDonor(req.params.id, req.body))));
 router.delete('/:id', permission('donors.delete'), asyncHandler(async (req,res) => { await service.removeDonor(req.params.id); return successResponse(res, 'Donor deleted'); }));

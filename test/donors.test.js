@@ -14,6 +14,7 @@ async function query(sql, values = []) {
   if (sql.includes('information_schema.COLUMNS')) return columns;
   if (sql.startsWith('ALTER TABLE')) { changes.push(sql); return {}; }
   if (sql.startsWith('SELECT donor_ids')) return storedOrder ? [{ donor_ids: storedOrder }] : [];
+  if (sql.startsWith('SELECT id, amount')) return records.filter(donor => donor.status === 'active' && donor.amount >= values[0]);
   if (sql.startsWith('SELECT donors.*')) return structuredClone(sql.includes('WHERE id = ?') ? records.filter(d => d.id === Number(values[0])) : records);
   if (sql.startsWith('INSERT INTO donors')) {
     const fields = sql.match(/\(([^)]+)\)/)[1].split(',');
@@ -30,7 +31,6 @@ async function query(sql, values = []) {
 }
 stub('../src/config/database', { query, transaction: callback => callback({ query: async (sql, values) => {
   if (sql.startsWith('INSERT IGNORE')) return [{}];
-  if (sql.startsWith('SELECT id, amount')) return [records.filter(donor => donor.status === 'active' && donor.amount >= values[0])];
   if (sql.startsWith('UPDATE donor_featured_order')) {
     storedOrder = values[0];
     return [{}];
@@ -156,6 +156,11 @@ test('the authenticated donor API validates optional dates, hometown translation
       { id: 13, name: 'Report donor', amount: 10000000, status: 'active' },
     ];
     const published = async () => (await (await fetch(url)).json()).data;
+    const detail = async id => {
+      const response = await fetch(`${url}/${id}`, { headers: { 'x-test-auth': 'yes', 'x-test-permission': 'donors.view' } });
+      assert.equal(response.status, 200);
+      return (await response.json()).data;
+    };
     const initial = [17, 14, 16, 15];
     const savedOrder = [16, 17, 15, 14];
     const putOrder = (donorIds, previousIds = initial, permission = 'donors.update') => fetch(`${url}/featured-order`, {
@@ -166,6 +171,8 @@ test('the authenticated donor API validates optional dates, hometown translation
       .sort((a, b) => a.featured_position - b.featured_position).map(donor => donor.id);
 
     assert.deepEqual(orderOf(await published()), initial);
+    assert.equal((await detail(14)).featured_position, 2);
+    assert.equal((await detail(13)).featured_position, null);
     assert.equal((await putOrder(savedOrder, initial, 'donors.view')).status, 403);
     assert.equal((await putOrder([17, 14, 16, 16])).status, 400);
     assert.equal((await putOrder([17, 14, 16, 13])).status, 409);
@@ -174,6 +181,7 @@ test('the authenticated donor API validates optional dates, hometown translation
     assert.equal((await putOrder(initial)).status, 409, 'A stale editor cannot overwrite a newer order');
     const afterSave = await published();
     assert.deepEqual(orderOf(afterSave), savedOrder);
+    assert.equal((await detail(14)).featured_position, 4);
     assert.deepEqual(afterSave.map(donor => donor.id), [17, 16, 15, 14, 13], 'Reports keep the original API order');
   } finally { await new Promise(resolve => server.close(resolve)); }
 });

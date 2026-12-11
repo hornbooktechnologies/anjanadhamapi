@@ -5,6 +5,7 @@ const { overlayEntityTranslations, saveEntityTranslations, deleteEntityTranslati
 const fields = ['name', 'location', 'native_place', 'initiative', 'photo_alt'];
 const FEATURED_MINIMUM = 110000000;
 const donorSort = 'ORDER BY amount DESC, contribution_date DESC, id DESC';
+const featuredDonorRows = `SELECT id, amount, status, source_reference FROM donors WHERE status = 'active' AND amount >= ? ${donorSort}`;
 let schemaPromise;
 function ensureDonorsTable() {
   if (!schemaPromise) schemaPromise = (async () => {
@@ -39,8 +40,12 @@ const normalize = row => ({ ...row, amount: Number(row.amount),
     : String(row.contribution_date).slice(0,10),
 });
 
+function isFeaturedDonor(donor) {
+  return donor.status === 'active' && Number(donor.amount) >= FEATURED_MINIMUM;
+}
+
 function getFeaturedOrder(rows, storedOrder) {
-  const eligible = rows.filter(donor => donor.status === 'active' && Number(donor.amount) >= FEATURED_MINIMUM);
+  const eligible = rows.filter(isFeaturedDonor);
   if (storedOrder.length) {
     const remaining = new Set(eligible.map(donor => donor.id));
     const ordered = storedOrder.filter(id => remaining.delete(id));
@@ -80,10 +85,7 @@ async function reorderFeaturedDonors({ donorIds, previousIds }) {
     // A single row serializes order saves, including the first save.
     await connection.query('INSERT IGNORE INTO donor_featured_order (id, donor_ids) VALUES (1, JSON_ARRAY())');
     const [[order]] = await connection.query('SELECT donor_ids FROM donor_featured_order WHERE id = 1 FOR UPDATE');
-    const [rows] = await connection.query(
-      `SELECT id, amount, status, source_reference FROM donors WHERE status = 'active' AND amount >= ? ${donorSort} FOR UPDATE`,
-      [FEATURED_MINIMUM]
-    );
+    const [rows] = await connection.query(`${featuredDonorRows} FOR UPDATE`, [FEATURED_MINIMUM]);
     const storedOrder = readOrder(order);
     const currentIds = getFeaturedOrder(rows, storedOrder);
     const eligibleIds = new Set(currentIds);
@@ -107,6 +109,19 @@ async function getDonor(id, lang = 'en') {
   if (!rows.length) throw new AppError('Donor not found', 404);
   return overlayEntityTranslations('donors', normalize(rows[0]), lang, fields);
 }
+
+async function getDonorDetails(id, lang) {
+  const donor = await getDonor(id, lang);
+  if (!isFeaturedDonor(donor)) return { ...donor, featured_position: null };
+
+  const [rows, [order]] = await Promise.all([
+    query(featuredDonorRows, [FEATURED_MINIMUM]),
+    query('SELECT donor_ids FROM donor_featured_order WHERE id = 1'),
+  ]);
+  const position = getFeaturedOrder(rows, readOrder(order)).indexOf(donor.id) + 1;
+  return { ...donor, featured_position: position || null };
+}
+
 async function saveDonor(id, data) {
   await ensureDonorsTable();
   const previous = id ? await getDonor(id) : null;
@@ -127,4 +142,4 @@ async function removeDonor(id) {
   await changeProfileWithCleanup('DELETE FROM donors WHERE id = ?', [id], donor.photo_url);
   await deleteEntityTranslations('donors', id);
 }
-module.exports = { ensureDonorsTable, getDonors, getDonor, saveDonor, removeDonor, reorderFeaturedDonors };
+module.exports = { ensureDonorsTable, getDonors, getDonor, getDonorDetails, saveDonor, removeDonor, reorderFeaturedDonors };
