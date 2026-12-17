@@ -2,7 +2,7 @@ const { test, beforeEach } = require('node:test');
 const assert = require('node:assert/strict');
 const data = require('../data/original-donors.json');
 const { importOriginalDonors } = require('../src/modules/donors/donors.import');
-let records, translations, changes, columns, storedOrder;
+let records, translations, changes, columns, storedOrder, amountOrders;
 const servicePath = require.resolve('../src/modules/donors/donors.service');
 function stub(relative, exports) {
   const filename = require.resolve(relative);
@@ -13,8 +13,14 @@ async function query(sql, values = []) {
   if (sql.startsWith('CREATE TABLE')) return {};
   if (sql.includes('information_schema.COLUMNS')) return columns;
   if (sql.startsWith('ALTER TABLE')) { changes.push(sql); return {}; }
+  if (sql.startsWith('SELECT 0 AS amount')) return [
+    ...(storedOrder ? [{ amount: 0, donor_ids: storedOrder }] : []),
+    ...Array.from(amountOrders, ([amount, donor_ids]) => ({ amount, donor_ids })),
+  ];
+  if (sql.startsWith('SELECT donor_ids FROM donor_amount_order')) return amountOrders.has(values[0]) ? [{ donor_ids: amountOrders.get(values[0]) }] : [];
   if (sql.startsWith('SELECT donor_ids')) return storedOrder ? [{ donor_ids: storedOrder }] : [];
-  if (sql.startsWith('SELECT id, amount')) return records.filter(donor => donor.status === 'active' && donor.amount >= values[0]);
+  if (sql.startsWith('SELECT id, amount')) return records.filter(donor =>
+    donor.status === 'active' && (sql.includes('amount >=') ? donor.amount >= values[0] : donor.amount === values[0]));
   if (sql.startsWith('SELECT donors.*')) return structuredClone(sql.includes('WHERE id = ?') ? records.filter(d => d.id === Number(values[0])) : records);
   if (sql.startsWith('INSERT INTO donors')) {
     const fields = sql.match(/\(([^)]+)\)/)[1].split(',');
@@ -35,6 +41,10 @@ stub('../src/config/database', { query, transaction: callback => callback({ quer
     storedOrder = values[0];
     return [{}];
   }
+  if (sql.startsWith('UPDATE donor_amount_order')) {
+    amountOrders.set(values[1], values[0]);
+    return [{}];
+  }
   return [await query(sql, values)];
 } }) });
 stub('../src/utils/profileCleanup', { changeProfileWithCleanup: query });
@@ -44,7 +54,7 @@ stub('../src/modules/translations/translations.service', {
   deleteEntityTranslations: async () => {},
 });
 beforeEach(() => {
-  records = []; translations = {}; changes = []; storedOrder = null;
+  records = []; translations = {}; changes = []; storedOrder = null; amountOrders = new Map();
   columns = [{ COLUMN_NAME: 'native_place' }, { COLUMN_NAME: 'source_reference' }, { COLUMN_NAME: 'photo_crop' }, { COLUMN_NAME: 'contribution_date', IS_NULLABLE: 'YES' }];
   delete require.cache[servicePath];
 });
@@ -87,6 +97,17 @@ test('older clients preserve framing for the same photo; replacing a photo clear
   const { photo_crop: _framing, ...oldClient } = saved;
   assert.deepEqual((await service.saveDonor(saved.id, { ...oldClient, status: 'inactive' })).photo_crop, crop);
   assert.equal((await service.saveDonor(saved.id, { ...oldClient, photo_url: 'https://example.test/replacement.png' })).photo_crop, null);
+});
+
+test('donor portraits require at least one crore and existing portraits stay stored when hidden', async () => {
+  const service = require(servicePath);
+  const donor = { name: 'Donor with portrait', status: 'active', photo_url: 'https://example.test/donor.webp' };
+  await assert.rejects(service.saveDonor(null, { ...donor, amount: 9999999.99 }), { statusCode: 400 });
+  const saved = await service.saveDonor(null, { ...donor, amount: 10000000 });
+  assert.equal((await service.getDonors({ hideIneligiblePhotos: true }))[0].photo_url, donor.photo_url);
+  await service.saveDonor(saved.id, { ...saved, amount: 9999999.99, photo_url: '' });
+  assert.equal((await service.getDonor(saved.id)).photo_url, donor.photo_url);
+  assert.equal((await service.getDonors({ hideIneligiblePhotos: true }))[0].photo_url, null);
 });
 
 test('the original import is idempotent, stores Gujarati fields, and preserves admin edits', async () => {
@@ -183,5 +204,32 @@ test('the authenticated donor API validates optional dates, hometown translation
     assert.deepEqual(orderOf(afterSave), savedOrder);
     assert.equal((await detail(14)).featured_position, 4);
     assert.deepEqual(afterSave.map(donor => donor.id), [17, 16, 15, 14, 13], 'Reports keep the original API order');
+
+    const putAmountOrder = (amount, donorIds, previousIds, permission = 'donors.update') => fetch(`${url}/amount-order`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json', 'x-test-auth': 'yes', 'x-test-permission': permission },
+      body: JSON.stringify({ amount, donorIds, previousIds }),
+    });
+    const amountOrderOf = (donors, amount) => donors.filter(donor => donor.amount === amount && donor.amount_position)
+      .sort((a, b) => a.amount_position - b.amount_position).map(donor => donor.id);
+    const topAmount = 110000000;
+    const newTopOrder = [17, 14, 16, 15];
+    assert.deepEqual(amountOrderOf(afterSave, topAmount), savedOrder, 'Legacy order takes effect within tied amounts');
+    assert.equal((await putAmountOrder(topAmount, newTopOrder, savedOrder, 'donors.view')).status, 403);
+    assert.equal((await putAmountOrder(topAmount, [17, 16, 15, 13], savedOrder)).status, 409);
+    assert.equal((await putAmountOrder(topAmount, newTopOrder, savedOrder)).status, 200);
+    assert.equal((await putAmountOrder(topAmount, newTopOrder, savedOrder)).status, 200, 'Retrying the same order is safe');
+    assert.equal((await putAmountOrder(topAmount, savedOrder, savedOrder)).status, 409, 'A stale order cannot overwrite a later save');
+    assert.deepEqual(amountOrderOf(await published(), topAmount), newTopOrder);
+    assert.equal((await detail(14)).amount_position, 2);
+
+    const reportAmount = 25100000;
+    records.push(
+      { id: 20, name: 'Dashrathbhai', amount: reportAmount, status: 'active', source_reference: 'original-1cr-register:18' },
+      { id: 19, name: 'Nanjibhai', amount: reportAmount, status: 'active', source_reference: 'original-1cr-register:17' },
+    );
+    assert.deepEqual(amountOrderOf(await published(), reportAmount), [19, 20]);
+    assert.equal((await putAmountOrder(reportAmount, [20, 19], [19, 20])).status, 200);
+    assert.deepEqual(amountOrderOf(await published(), reportAmount), [20, 19]);
+    assert.deepEqual(amountOrderOf(await published(), topAmount), newTopOrder, 'Ordering one amount leaves the other amounts independent');
   } finally { await new Promise(resolve => server.close(resolve)); }
 });
