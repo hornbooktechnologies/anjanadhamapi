@@ -1,30 +1,31 @@
 const { errorResponse } = require("../utils/response");
 
+const GENERIC_MESSAGE = "Something went wrong. Please try again later.";
+
 module.exports = (err, req, res, next) => {
-  const statusCode = err.statusCode || 500;
-  const message = err.message || "Internal Server Error";
-
-  // Development vs Production error logging
-  if (process.env.NODE_ENV === "development") {
-    console.error("Error Middleware Log:", err);
-  }
-
-  // Format standard validation errors or database constraint exceptions
-  let errorPayload = {};
+  // Joi validation errors
   if (err.name === "ValidationError") {
-    // Joi Validation errors
     return errorResponse(res, "Validation failed", err.details || err.message, 400);
-  } else if (err.isOperational) {
-    errorPayload = {
-      message: err.message,
-    };
-  } else {
-    // Production hidden/sanitized system errors
-    errorPayload = {
-      message: process.env.NODE_ENV === "production" ? "Something went wrong!" : err.message,
-      stack: process.env.NODE_ENV === "production" ? undefined : err.stack,
-    };
   }
 
-  return errorResponse(res, message, errorPayload, statusCode);
+  // Errors raised deliberately for the client
+  if (err.isOperational) {
+    return errorResponse(res, err.message, { message: err.message }, err.statusCode || 500);
+  }
+
+  // Upload limits, such as a file that is too large
+  if (err.name === "MulterError") {
+    const statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    return errorResponse(res, err.message, { message: err.message }, statusCode);
+  }
+
+  // Client mistakes that Express marks as safe to show, such as malformed JSON
+  if (err.expose === true && err.statusCode >= 400 && err.statusCode < 500) {
+    return errorResponse(res, err.message, { message: err.message }, err.statusCode);
+  }
+
+  // Anything else is internal: keep the details in the server log only, in every
+  // environment, so a wrong NODE_ENV cannot expose them.
+  console.error("Unhandled request error:", req.method, req.path, err.code || "", err.stack || err);
+  return errorResponse(res, GENERIC_MESSAGE, { message: GENERIC_MESSAGE }, 500);
 };
