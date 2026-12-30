@@ -1,3 +1,4 @@
+const { revalidateSite } = require("../../utils/siteRevalidate");
 const homepageService = require("./homepage.service");
 const { successResponse } = require("../../utils/response");
 
@@ -96,18 +97,22 @@ const getBannerById = async (req, res) => {
 };
 const createBanner = async (req, res) => {
   const data = await homepageService.createHomepageBanner(req.body);
+  await revalidateSite("homepage-banners");
   return successResponse(res, "Homepage banner created successfully", data, 201);
 };
 const updateBanner = async (req, res) => {
   const data = await homepageService.updateHomepageBanner(req.params.id, req.body);
+  await revalidateSite("homepage-banners");
   return successResponse(res, "Homepage banner updated successfully", data);
 };
 const deleteBanner = async (req, res) => {
   await homepageService.deleteHomepageBanner(req.params.id);
+  await revalidateSite("homepage-banners");
   return successResponse(res, "Homepage banner deleted successfully");
 };
 const toggleBannerStatus = async (req, res) => {
   const data = await homepageService.toggleHomepageBannerStatus(req.params.id);
+  await revalidateSite("homepage-banners");
   return successResponse(res, "Homepage banner status updated successfully", data);
 };
 

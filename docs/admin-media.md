@@ -2,15 +2,15 @@
 
 Images are binary files on the Node backend's persistent volume. MySQL `admin_media` is the registry; Markdown is only an optional export. Existing legacy media routes remain available for older files, videos and documents.
 
-## Deployment on the existing Render backend
+## Deployment on a persistent Node server
 
-1. Attach a persistent disk to the **existing backend service**, mounted at `/var/data`. Configure `UPLOAD_DIR=/var/data/uploads`. A normal container directory is not persistent. Render's free web services do not support persistent disks; filesystem uploads require a service with a disk.
-2. Set `PUBLIC_API_URL=https://anjanadhamapi.onrender.com` in that backend's environment. Use the actual API origin, with no `/api`, query, credentials or fragment. Production writes require an absolute `UPLOAD_DIR` and an explicit `PUBLIC_API_URL`. Local development defaults to `./uploads` and `http://localhost:5000`.
+1. Attach a persistent disk to the **existing backend service**, mounted at `/var/data`. Configure `UPLOAD_DIR=/var/data/uploads`. A normal container directory is not persistent. Filesystem uploads require a service with a disk.
+2. Set `PUBLIC_API_URL` to the public API origin in that backend's environment. Use the actual API origin, with no `/api`, query, credentials or fragment. Production writes require an absolute `UPLOAD_DIR` and an explicit `PUBLIC_API_URL`. Local development defaults to `./uploads` and `http://localhost:5000`.
 3. Run `npm run media:migrate` against the existing MySQL database before serving the new endpoints. This additive migration creates the media registry and its admin-UUID mapping, and registers `media.upload`; it does not reset users, content or role assignments. Super Admin already has access. Grant `media.upload` explicitly to other admin roles that should upload images.
 4. Restart the backend and restart/rebuild the website and React admin with their existing API URLs. The website's `API_BASE_URL` includes `/api`; the admin's `REACT_APP_API_URL` is the origin without `/api`.
 5. Preserve all existing database, JWT and SMTP settings. Never add uploaded binaries or production secrets to Git.
 
-Render stores files only under the mounted disk path across deployments: <https://render.com/docs/disks>. Configuring a pathname alone does **not** attach a disk. This service does not provision paid infrastructure. Vercel/serverless ephemeral filesystems are not a deployment target for this filesystem service.
+Configuring a pathname alone does **not** attach a disk. This service does not provision paid infrastructure. Vercel/serverless ephemeral filesystems are not a deployment target for this filesystem service.
 
 ## API and UI contract
 
@@ -73,7 +73,7 @@ file and database backup during recovery. Do not change faces, overwrite a
 different existing file or place binary images in Git. The profile cleanup
 queue rechecks saved CMS references before removing abandoned uploads.
 
-Keep Render disk snapshots enabled and verify restores periodically. Render documents daily disk snapshots retained for at least seven days. Back up the external MySQL database independently using its managed backup facility or scheduled `mysqldump`; disk snapshots alone do not back up MySQL hosted elsewhere. Maintain an encrypted off-service copy of the media directory and matching database backup according to the trust's retention policy. Quiesce uploads/deletion for a coordinated manual backup/restore and reconcile missing files and registry orphans afterwards. These operational backups must be configured on the deployment; changing application code cannot enable backups for an external account.
+Keep disk snapshots enabled and verify restores periodically. Back up the external MySQL database independently using its managed backup facility or scheduled `mysqldump`; disk snapshots alone do not back up MySQL hosted elsewhere. Maintain an encrypted off-service copy of the media directory and matching database backup according to the trust's retention policy. Quiesce uploads/deletion for a coordinated manual backup/restore and reconcile missing files and registry orphans afterwards. These operational backups must be configured on the deployment; changing application code cannot enable backups for an external account.
 
 ## Optional Markdown catalog
 

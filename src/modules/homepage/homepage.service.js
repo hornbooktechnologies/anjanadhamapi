@@ -410,9 +410,19 @@ async function ensureHomepageBannersTable() {
   bannersTableEnsured = true;
 }
 
-async function getAllHomepageBanners({ search = "", status = "", page, limit } = {}) {
-  await ensureHomepageBannersTable();
+// Public reads skip the ~30 setup queries, which delayed every cold start.
+// Only a database without the table runs them, then reads again.
+async function getAllHomepageBanners(filters) {
+  try {
+    return await readHomepageBanners(filters);
+  } catch (error) {
+    if (error.code !== "ER_NO_SUCH_TABLE") throw error;
+    await ensureHomepageBannersTable();
+    return readHomepageBanners(filters);
+  }
+}
 
+async function readHomepageBanners({ search = "", status = "", page, limit } = {}) {
   const conditions = [];
   const queryParams = [];
 

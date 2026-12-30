@@ -80,7 +80,7 @@ app.use(
   })
 );
 
-// Root and health routes for Render/browser checks
+// Root and health routes for browser checks
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
